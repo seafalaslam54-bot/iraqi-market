@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>السوق العراقي | أسعار الجملة</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f5;color:#17251e;font-family:Arial,sans-serif}
+header{background:#123c2b;color:white;padding:20px}
+.logo{font-size:25px;font-weight:bold}
+header p{color:#c6dfd1;margin-bottom:0}
+.container{padding:16px;max-width:900px;margin:auto}
+.search{width:100%;padding:15px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin:12px 0}
+select{padding:13px;border:1px solid #ddd;border-radius:10px;background:white;width:100%;font-size:15px}
+.hero{background:linear-gradient(135deg,#125a3c,#16875b);color:white;padding:24px;border-radius:18px;margin:15px 0}
+.hero h2{font-size:23px}
+.hero p{line-height:1.8;color:#d8eee2}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cat{background:white;padding:17px 5px;border-radius:13px;text-align:center;box-shadow:0 3px 12px #00000009;font-size:14px}
+.cat span{display:block;font-size:26px;margin-bottom:8px}
+h3{margin-top:27px}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:15px;border-radius:14px;border:1px solid #e7eee9}
+.card .emoji{font-size:29px}
+.price{font-size:19px;color:#12804d;font-weight:bold;margin:10px 0}
+.card small{color:#777}
+button{background:#138052;color:white;border:0;border-radius:10px;padding:12px;cursor:pointer;font-size:14px}
+.admin{background:white;padding:17px;border-radius:15px;margin-top:25px}
+.admin input{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:9px}
+footer{text-align:center;padding:30px;color:#777}
+@media(min-width:650px){.categories{grid-template-columns:repeat(6,1fr)}.products{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body><header>
+<div class="logo">🇮🇶 السوق العراقي</div>
+<p>دليلك لمعرفة أسعار الجملة في العراق</p>
+</header><div class="container"><input class="search" id="search" placeholder="🔍 ابحث عن منتج..." oninput="render()"><select id="city" onchange="render()">
+<option value="الكل">جميع المحافظات</option>
+<option>بغداد</option>
+<option>الأنبار</option>
+<option>البصرة</option>
+<option>نينوى</option>
+<option>النجف</option>
+<option>كربلاء</option>
+<option>أربيل</option>
+</select><div class="hero">
+<h2>أسعار السوق بين يديك</h2>
+<p>قارن أسعار المنتجات وتعرّف على عروض التجار وأسعار الجملة في المحافظات العراقية.</p>
+</div><h3>الأقسام التجارية</h3>
+<div class="categories">
+<div class="cat"><span>🥬</span>خضروات</div>
+<div class="cat"><span>🍎</span>فواكه</div>
+<div class="cat"><span>🌾</span>مواد غذائية</div>
+<div class="cat"><span>🏗️</span>مواد بناء</div>
+<div class="cat"><span>🐑</span>مواشي</div>
+<div class="cat"><span>🌽</span>أعلاف</div>
+</div><h3>المنتجات والأسعار</h3>
+<div class="products" id="products"></div><div class="admin">
+<h3>⚙️ إدارة المنتجات</h3>
+<p>أضف منتجاً جديداً إلى قائمة الأسعار على هذا الجهاز.</p>
+<input id="name" placeholder="اسم المنتج">
+<input id="price" type="number" placeholder="السعر بالدينار العراقي">
+<input id="location" placeholder="المحافظة">
+<button onclick="addProduct()">إضافة المنتج</button>
+</div><footer>السوق العراقي © 2026<br>منصة التجارة وأسعار الجملة</footer>
+</div><script>
+let products=JSON.parse(localStorage.getItem('iraqiProducts')||'null')||[
+{name:'الطماطم',price:1000,city:'الأنبار',emoji:'🍅'},
+{name:'البطاطا',price:1250,city:'بغداد',emoji:'🥔'},
+{name:'البصل',price:1000,city:'البصرة',emoji:'🧅'},
+{name:'التفاح',price:2500,city:'بغداد',emoji:'🍎'},
+{name:'الأرز',price:30000,city:'الأنبار',emoji:'🌾'},
+{name:'البرتقال',price:2000,city:'نينوى',emoji:'🍊'}
+];
+
+function render(){
+let q=document.getElementById('search').value.toLowerCase();
+let c=document.getElementById('city').value;
+let list=products.filter(p=>p.name.toLowerCase().includes(q)&&(c==='الكل'||p.city===c));
+document.getElementById('products').innerHTML=list.map(p=>`
+<div class="card">
+<div class="emoji">${p.emoji||'📦'}</div>
+<strong>${p.name}</strong>
+<div class="price">${Number(p.price).toLocaleString('en-US')} د.ع</div>
+<small>📍 ${p.city}</small>
+</div>`).join('')||'<p>لا توجد منتجات مطابقة.</p>';
+}
+
+function addProduct(){
+let name=document.getElementById('name').value.trim();
+let price=Number(document.getElementById('price').value);
+let city=document.getElementById('location').value.trim();
+if(!name||price<=0||!city){alert('أكمل جميع البيانات');return;}
+products.push({name,price,city,emoji:'📦'});
+localStorage.setItem('iraqiProducts',JSON.stringify(products));
+document.getElementById('name').value='';
+document.getElementById('price').value='';
+document.getElementById('location').value='';
+render();
+alert('تمت إضافة المنتج');
+}
+render();
+</script></body>
+</html>
